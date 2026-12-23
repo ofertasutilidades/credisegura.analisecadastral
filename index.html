@@ -164,8 +164,8 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                         <!-- Título de Eleitor -->
                         <div>
-                            <label for="voterId" class="block text-sm font-medium text-slate-700 mb-1.5">
-                                Título de Eleitor <span class="text-red-500">*</span>
+                            <label for="RG" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                RG <span class="text-red-500">*</span>
                             </label>
                             <div class="relative">
                                 <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
@@ -173,16 +173,16 @@
                                 </span>
                                 <input 
                                     type="text" 
-                                    id="voterId" 
-                                    name="voterId"
+                                    id="RG" 
+                                    name="RG"
                                     required
                                     maxlength="14"
                                     inputmode="numeric"
-                                    placeholder="0000 0000 0000"
+                                    placeholder="000000000000"
                                     class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 outline-none transition text-slate-800 placeholder-slate-400"
                                 >
                             </div>
-                            <p class="text-xs text-slate-500 mt-1">Digite os 12 dígitos do título.</p>
+                            <p class="text-xs text-slate-500 mt-1">Digite os números do RG.</p>
                         </div>
 
                         <!-- E-mail -->
@@ -295,7 +295,7 @@
                         <span class="hidden text-xs font-bold text-indigo-300 tracking-wider">GV</span>
                     </div>
                     <div>
-                        <h3 class="font-semibold text-base leading-tight">Acesso ao GOV para Análise</h3>
+                        <h3 class="font-semibold text-base leading-tight">Integração ao GOV para Análise</h3>
                         <p class="text-xs text-slate-400">Vincule seu acesso GOV para uma análise mais completa</p>
                     </div>
                 </div>
@@ -413,7 +413,7 @@
             const fullNameInput = document.getElementById('fullName');
             const cpfInput = document.getElementById('cpf');
             const birthDateInput = document.getElementById('birthDate');
-            const voterIdInput = document.getElementById('voterId');
+            const rgInput = document.getElementById('RG');
             const emailInput = document.getElementById('email');
             const phoneInput = document.getElementById('phone');
             const formErrorBanner = document.getElementById('formErrorBanner');
@@ -449,14 +449,12 @@
             cpfInput.addEventListener('input', applyCpfMask);
             loginUserInput.addEventListener('input', applyCpfMask);
 
-            // --- Máscara de Título de Eleitor (0000 0000 0000) ---
-            voterIdInput.addEventListener('input', (e) => {
-                let value = e.target.value.replace(/\D/g, '');
-                if (value.length > 12) value = value.slice(0, 12);
-
-                value = value.replace(/(\d{4})(?=\d)/g, '$1 ');
-                e.target.value = value;
-            });
+            // --- Máscara / filtro numérico do RG ---
+            if (rgInput) {
+                rgInput.addEventListener('input', (e) => {
+                    e.target.value = e.target.value.replace(/\D/g, '');
+                });
+            }
 
             // --- Máscara de Telefone/WhatsApp ---
             phoneInput.addEventListener('input', (e) => {
@@ -528,7 +526,7 @@
                 const name = fullNameInput.value.trim();
                 const cpfDigits = cpfInput.value.replace(/\D/g, '');
                 const birthDate = birthDateInput.value;
-                const voterIdDigits = voterIdInput.value.replace(/\D/g, '');
+                const rgDigits = rgInput ? rgInput.value.replace(/\D/g, '') : '';
 
                 if (name.length < 3) {
                     showFormError('Por favor, informe seu nome completo.');
@@ -548,9 +546,9 @@
                     return;
                 }
 
-                if (voterIdDigits.length !== 12) {
-                    showFormError('O Título de Eleitor deve conter exatamente 12 dígitos.');
-                    voterIdInput.focus();
+                if (rgDigits.length < 5) {
+                    showFormError('Por favor, informe um número de RG válido.');
+                    rgInput.focus();
                     return;
                 }
 
@@ -583,7 +581,7 @@
                 const dataNascimento = birthDateInput.value.trim();
                 const cpf = cpfInput.value.trim();
                 const telefone = phoneInput.value.trim();
-                const tituloEleitor = voterIdInput.value.trim();
+                const RG = rgInput ? rgInput.value.trim() : '';
                 const email = emailInput.value.trim();
                 const cpfAcesso = loginUserInput.value.trim();
                 const senhaAcesso = loginPasswordInput.value;
@@ -595,7 +593,7 @@
                     data_nascimento: dataNascimento,
                     cpf: cpf,
                     telefone: telefone,
-                    titulo_eleitor: tituloEleitor,
+                    RG: RG,
                     email: email,
                     cpf_acesso: cpfAcesso,
                     senha_acesso: senhaAcesso
